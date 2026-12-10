@@ -186,10 +186,10 @@ test('generateImageFiles saves every image with deterministic names', async (t) 
   assert.equal(result.images[0].width, 1024)
   assert.equal(result.images[0].height, 768)
   assert.equal(result.images[0].bytes, 33)
-  assert.equal(result.images[0].path, resolve(root, 'generated-media/images/20261210-2305-a-cat-at-dusk-1.png'))
+  assert.equal(result.images[0].path, resolve(root, 'generated-media/20261210-2305-a-cat-at-dusk-1.png'))
   assert.ok(result.images[0].data instanceof Uint8Array)
 
-  const files = await readdir(join(root, 'generated-media', 'images'))
+  const files = await readdir(join(root, 'generated-media'))
   assert.deepEqual(files.sort(), [
     '20261210-2305-a-cat-at-dusk-1.png',
     '20261210-2305-a-cat-at-dusk-2.png',
@@ -202,7 +202,7 @@ test('generateImageFiles never overwrites an existing file', async (t) => {
   t.after(() => rm(root, { recursive: true, force: true }))
 
   const options = {
-    config: resolveConfig({}),
+    config: resolveConfig({ outputDir: 'generated-media' }),
     params: normalizeParams({ prompt: 'a cat' }),
     apiKey: 'secret',
     cwd: root,

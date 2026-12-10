@@ -22,7 +22,7 @@ Options:
   --no-prompt-extend        Disable the service-side prompt rewrite.
   --watermark               Add the AI-generated watermark.
   --model <id>              Override the image model id.
-  --output-dir <dir>        Override the output directory. Defaults to generated-media.
+  --output-dir <dir>        Override the output directory. Defaults to your Downloads folder.
   --api-key-env <name>      Credential / environment variable name.
   --json                    Print a JSON document instead of file paths.
   -h, --help                Show this message.

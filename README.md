@@ -10,7 +10,7 @@
 
 | 插件 | 说明 | 类型 | 依赖 |
 |---|---|---|---|
-| [media-studio](media-studio/) | 按提示词调用通义千问图像模型生成图片，落盘到工作区 `generated-media/images/`；视频生成计划在 v2 | Host 插件 | 无（调用百炼 HTTP API） |
+| [media-studio](media-studio/) | 按提示词调用通义千问图像模型生成图片，落盘到用户的下载目录（`~/Downloads`，Linux 遵循 XDG）；视频生成计划在 v2 | Host 插件 | 无（调用百炼 HTTP API） |
 
 ## 仓库结构
 

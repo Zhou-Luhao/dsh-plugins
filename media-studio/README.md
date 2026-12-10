@@ -1,6 +1,6 @@
 # Media studio
 
-给 DeepSeek Harness 注册一个 `image_generate` 工具：按提示词调用阿里云百炼的 `qwen-image-3.0-pro` 出图，把结果下载成 PNG 存进工作区，并在模型支持图像输入时把图直接显示在会话里。同一套核心逻辑附带一个独立 CLI，不启动 DSH 也能出图。
+给 DeepSeek Harness 注册一个 `image_generate` 工具：按提示词调用阿里云百炼的 `qwen-image-3.0-pro` 出图，把结果下载成 PNG 存进用户的「下载」目录（macOS/Windows 是 `~/Downloads`，Linux 遵循 `XDG_DOWNLOAD_DIR`），并在模型支持图像输入时把图直接显示在会话里。同一套核心逻辑附带一个独立 CLI，不启动 DSH 也能出图。
 
 插件名 `@dsh-plugins/media-studio`，行 id `media-studio`，中文标题「媒体生成」。v1 只做文生图；v2 计划在同一插件里加 `video_generate`（创建任务）和 `video_status`（查询/下载），配置按模态分组，已有配置不需要迁移。
 
@@ -9,7 +9,7 @@
 | 组成 | 说明 |
 |---|---|
 | `image_generate` 工具 | 一次调用生成 1–6 张图，带参数校验、超时、取消、原子落盘 |
-| 文件落盘 | 默认写到 `<工作区>/generated-media/images/`，命名 `20261210-2325-<提示词slug>-1.png`，永不覆盖已有文件 |
+| 文件落盘 | 默认写到用户的下载目录，命名 `20261210-2325-<提示词slug>-1.png`；重名自动加 `-2`，永不覆盖已有文件 |
 | 会话内回显 | 当前模型路由声明了 `image` 输入时附图像块；文本模型只回路径 |
 | CLI | `node scripts/generate.mjs "提示词"`，与工具共用 `lib/` |
 
@@ -29,7 +29,7 @@
 |---|---|---|
 | `apiKeyEnv` | `QWEN_TOKEN_PLAN_INDIVIDUAL_API_KEY` | 凭证名，同时是环境变量名 |
 | `baseURL` | `https://token-plan.cn-beijing.maas.aliyuncs.com` | 网关地址 |
-| `outputDir` | `generated-media` | 输出根目录，相对工作区；图片进 `<outputDir>/images/` |
+| `outputDir` | 平台下载目录 | 输出目录。省略时 macOS/Windows 用 `~/Downloads`，Linux 先读 `XDG_DOWNLOAD_DIR` 再退回 `~/Downloads`；支持 `~` 展开，也可给绝对路径或相对工作区的路径 |
 | `requestTimeoutMs` | `180000` | 单次 HTTP 请求超时 |
 | `toolTimeoutMs` | `240000` | 工具总预算，写进工具定义的 `timeoutMs` |
 | `image.model` | `qwen-image-3.0-pro` | 图像模型 id |
@@ -66,7 +66,7 @@
 {
   "model": "qwen-image-3.0-pro",
   "images": [
-    { "path": "/abs/workspace/generated-media/images/20261210-2325-a-cat-1.png",
+    { "path": "/Users/you/Downloads/20261210-2325-a-cat-1.png",
       "width": 1024, "height": 1024, "bytes": 1834210 }
   ]
 }
@@ -89,7 +89,7 @@ node scripts/generate.mjs --help
 - **只做文生图**：图生图、局部编辑、批量任务、画廊 UI 不在 v1。
 - **返回的是 24 小时过期的 URL**：插件立即下载，从不保存 URL。
 - **计费**：每次调用按张计费，`n` 上限 6。
-- **会写工作区**：默认新建 `generated-media/images/`，可用 `outputDir` 改位置。
+- **会写工作区之外**：默认写用户下载目录，缺少目录时自动创建；没有写权限时报错。这个工具直接用文件 API，不经过工作区沙箱，写入范围由操作系统权限决定。
 - **文本模型看不到图**：路由不支持图像输入时只返回路径，这是刻意行为，避免请求被适配器拒绝。
 
 ## 开发
@@ -104,6 +104,7 @@ node --test media-studio/test
 media-studio/
 ├── index.js            # apply：注册 image_generate
 ├── lib/config.js       # 默认值、校验、路径
+├── lib/paths.js        # 跨平台下载目录（~/Downloads、XDG）
 ├── lib/request.js      # 参数校验、请求体、响应解析
 ├── lib/generate.js     # 调网关
 ├── lib/download.js     # 下载、PNG 校验、命名、原子写
@@ -119,8 +120,9 @@ media-studio/
 
 针对 **DSH 0.2.2-rc.5** 验证：
 
-- 单元测试 41 个用例，覆盖配置、参数边界、请求体、响应解析、下载校验、命名冲突、工具注册与执行流程；
+- 单元测试 49 个用例，覆盖配置、跨平台路径、参数边界、请求体、响应解析、下载校验、命名冲突、工具注册与执行流程；
 - 2026-12-11 用 CLI 实出一张 1024×1024 PNG，落盘路径与尺寸校验通过；
+- 用临时 HOME + 打桩 fetch 验证过默认路径确实落在 `<home>/Downloads`，且目录会自动创建；
 - 装入 `desktop` profile 后插件行状态为 `active`。
 
 注意：`plugin_manager` 的目录安装是**链接**到本目录，不是复制。删除或移动这个目录会让插件失效，届时重新安装即可。

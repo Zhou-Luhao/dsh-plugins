@@ -132,7 +132,7 @@ test('execute generates, saves, attaches, and renders an image', async (t) => {
   }
 
   const { ctx, registered } = createContext(services)
-  apply(ctx, {})
+  apply(ctx, { outputDir: join(root, 'downloads') })
   const { value } = await executeTool(registered[0], { prompt: 'a cat', size: '1024*1024' })
 
   assert.equal(value.model, 'qwen-image-3.0-pro')
@@ -141,7 +141,7 @@ test('execute generates, saves, attaches, and renders an image', async (t) => {
   assert.equal(image.width, 1024)
   assert.equal(image.height, 1024)
   assert.equal(image.bytes, 33)
-  assert.equal(dirname(image.path), join(root, 'generated-media', 'images'))
+  assert.equal(dirname(image.path), join(root, 'downloads'))
   assert.match(basename(image.path), /^\d{8}-\d{4}-a-cat-1\.png$/)
   assert.deepEqual((await readFile(image.path)).subarray(0, 8), Buffer.from(PNG_SIGNATURE))
   assert.equal(image.attachment.attachmentId, 'attachment-1')
@@ -186,7 +186,7 @@ test('a text-only model route keeps the file but omits the image block', async (
   }
 
   const { ctx, registered } = createContext(services)
-  apply(ctx, {})
+  apply(ctx, { outputDir: join(root, 'downloads') })
   const { value } = await executeTool(registered[0], { prompt: 'a cat' })
 
   assert.equal('attachment' in value.images[0], false)

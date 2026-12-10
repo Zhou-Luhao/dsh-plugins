@@ -6,7 +6,7 @@
  * does not pin a Harness version.
  */
 
-import { resolveConfig } from './lib/config.js'
+import { needsWorkingDirectory, resolveConfig } from './lib/config.js'
 import { normalizeParams } from './lib/request.js'
 import { generateImageFiles } from './lib/studio.js'
 
@@ -206,14 +206,16 @@ export function apply(ctx, config) {
   ctx.tools.register({
     name: 'image_generate',
     description: 'Generate images from a text prompt with the configured Qwen image model. '
-      + 'Saves each result as a PNG file under the workspace and returns its absolute path and pixel size. '
-      + 'Every generated image is billed to the configured API credential.',
+      + 'Saves each result as a PNG file in the configured download folder, the user Downloads directory by default, '
+      + 'and returns its absolute path and pixel size. Every generated image is billed to the configured API credential.',
     parameters: PARAMETERS,
     output: { schema: OUTPUT_SCHEMA, render },
     timeoutMs: settings.toolTimeoutMs,
     async execute(args, exec) {
       const params = normalizeParams(args)
-      const cwd = await resolveCwd(ctx, exec)
+      // The default output directory is absolute, so a missing session
+      // directory must not fail a call that writes to the Downloads folder.
+      const cwd = needsWorkingDirectory(settings) ? await resolveCwd(ctx, exec) : undefined
       const apiKey = await resolveApiKey(ctx, settings.apiKeyEnv)
       const result = await generateImageFiles({
         config: settings,

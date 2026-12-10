@@ -4,7 +4,8 @@
  * Pure module: no DSH imports, no network, no filesystem access.
  */
 
-import { resolve } from 'node:path'
+import { isAbsolute, resolve } from 'node:path'
+import { defaultDownloadDirectory, expandHome, homeDirectory } from './paths.js'
 
 /** Shell-style credential reference names accepted as `apiKeyEnv`. */
 const ENV_NAME_PATTERN = /^[A-Za-z_][A-Za-z0-9_]*$/
@@ -15,11 +16,17 @@ export const CONFIG_KEYS = ['apiKeyEnv', 'baseURL', 'outputDir', 'requestTimeout
 /** Keys the plugin understands under the `image` group. */
 export const IMAGE_CONFIG_KEYS = ['model', 'endpoint']
 
-/** Built-in defaults, matching the values shipped in `cordis.patch.yml`. */
+/**
+ * Built-in defaults, matching the values shipped in `cordis.patch.yml`.
+ *
+ * `outputDir` is a portable spec rather than a fixed path: an omitted value
+ * resolves to the platform's Downloads folder, and a leading `~` is expanded
+ * against the current user's home directory.
+ */
 export const DEFAULT_CONFIG = Object.freeze({
   apiKeyEnv: 'QWEN_TOKEN_PLAN_INDIVIDUAL_API_KEY',
   baseURL: 'https://token-plan.cn-beijing.maas.aliyuncs.com',
-  outputDir: 'generated-media',
+  outputDir: '~/Downloads',
   requestTimeoutMs: 180_000,
   toolTimeoutMs: 240_000,
   image: Object.freeze({
@@ -102,9 +109,19 @@ function normalizeEndpoint(value) {
 /**
  * Resolve the effective configuration from a profile patch row.
  * @param {unknown} raw - plugin row `config`, possibly absent or partial.
+ * @param {object} [options] - resolution inputs, injectable for tests.
+ * @param {NodeJS.Platform} [options.platform] - target platform for the default directory.
+ * @param {NodeJS.ProcessEnv} [options.env] - environment variables.
+ * @param {string} [options.home] - home directory used by `~` expansion.
+ * @param {(path: string) => string} [options.readFile] - file reader for tests.
  * @returns {Readonly<typeof DEFAULT_CONFIG>} fully resolved configuration.
  */
-export function resolveConfig(raw) {
+export function resolveConfig(raw, {
+  platform = process.platform,
+  env = process.env,
+  home = homeDirectory(),
+  readFile,
+} = {}) {
   const input = raw ?? {}
   if (typeof input !== 'object' || Array.isArray(input)) {
     throw new ConfigError('media-studio config must be an object')
@@ -135,7 +152,11 @@ export function resolveConfig(raw) {
     throw new ConfigError(`config "apiKeyEnv" must be an environment variable name like QWEN_API_KEY (got "${apiKeyEnv}")`)
   }
 
-  const outputDir = stringOr(input.outputDir, DEFAULT_CONFIG.outputDir, 'outputDir').replace(/\/+$/, '')
+  // An omitted directory follows the platform (Linux honours XDG_DOWNLOAD_DIR);
+  // an explicit one only expands a leading `~` and is otherwise used verbatim.
+  const outputDir = input.outputDir === undefined
+    ? defaultDownloadDirectory(readFile === undefined ? { platform, env, home } : { platform, env, home, readFile })
+    : expandHome(stringOr(input.outputDir, DEFAULT_CONFIG.outputDir, 'outputDir'), home).replace(/[\\/]+$/, '')
   if (outputDir.length === 0) throw new ConfigError('config "outputDir" must name a directory')
 
   return Object.freeze({
@@ -163,9 +184,19 @@ export function endpointUrl(config) {
 /**
  * Resolve the directory that receives generated images.
  * @param {Readonly<typeof DEFAULT_CONFIG>} config - resolved configuration.
- * @param {string} cwd - session working directory.
- * @returns {string} absolute `.../<outputDir>/images` path.
+ * @param {string} [cwd] - session working directory, used only for a relative `outputDir`.
+ * @returns {string} absolute output directory.
  */
 export function imageDirectory(config, cwd) {
-  return resolve(cwd, config.outputDir, 'images')
+  return isAbsolute(config.outputDir) ? config.outputDir : resolve(cwd ?? process.cwd(), config.outputDir)
+}
+
+/**
+ * Report whether a relative `outputDir` still needs the session working
+ * directory. An absolute directory (the platform default) never does.
+ * @param {Readonly<typeof DEFAULT_CONFIG>} config - resolved configuration.
+ * @returns {boolean} whether resolving the output path needs a working directory.
+ */
+export function needsWorkingDirectory(config) {
+  return !isAbsolute(config.outputDir)
 }
