@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "媒体生成",
+    "description": "按提示词调用通义千问图像模型生成图片，并保存到工作区。视频生成计划在 v2 提供。需要 QWEN_TOKEN_PLAN_INDIVIDUAL_API_KEY 凭证，每张图单独计费。"
+  }
+}

@@ -4,13 +4,13 @@
 
 每个插件都是一个自包含的 bundle 目录：`package.json` 声明 `dsh.bundle.patch`，`cordis.patch.yml` 把插件行插入当前 Profile，`index.js` 实现能力，`locale/` 提供插件列表里的标题与描述，`icon.svg` 是插件图标。
 
-**仓库目前还是空壳，尚未收录插件。** 第一个插件落地后，下表与目录会同步更新。
+第一个插件 `media-studio` 已落地；新增插件时同步更新下表与目录。
 
 ## 插件目录
 
 | 插件 | 说明 | 类型 | 依赖 |
 |---|---|---|---|
-| — | 暂无，等待第一个插件 | — | — |
+| [media-studio](media-studio/) | 按提示词调用通义千问图像模型生成图片，落盘到工作区 `generated-media/images/`；视频生成计划在 v2 | Host 插件 | 无（调用百炼 HTTP API） |
 
 ## 仓库结构
 
