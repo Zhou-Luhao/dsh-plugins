@@ -1,16 +1,27 @@
 # 依赖
 node_modules/
 
-# 日志
+# 日志与临时文件
 *.log
+*.tmp
 
 # 编辑器与 IDE
 .idea/
 .vscode/
+*.swp
+*~
 
 # 操作系统
 .DS_Store
+._*
+.AppleDouble/
+.LSOverride
 Thumbs.db
+
+# AI agent 本地目录（不随仓库分发）
+.agents/
+.claude/
+.codex/
 
 # 本地生成的媒体（把 outputDir 指到仓库时会出现；插件默认写到 ~/Downloads/media-studio）
 generated-media/
