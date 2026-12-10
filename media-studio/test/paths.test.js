@@ -60,7 +60,7 @@ test('downloadsDirectory matches each platform convention', () => {
   assert.equal(downloadsDirectory({ platform: 'linux', env: {}, home }), join(home, 'Downloads'))
   assert.equal(
     downloadsDirectory({ platform: 'linux', env: {}, home, readFile: () => 'XDG_DOWNLOAD_DIR="$HOME/Downloads"\n' }),
-    join(home, 'Downloads'),
+    `${home}/Downloads`,
   )
   assert.equal(
     downloadsDirectory({ platform: 'linux', env: {}, home, readFile: () => 'XDG_DOWNLOAD_DIR="$HOME/dl"\n' }),

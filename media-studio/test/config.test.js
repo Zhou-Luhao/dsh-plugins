@@ -90,7 +90,7 @@ test('outputDir must name a directory', () => {
   assert.throws(() => resolveConfig({ outputDir: '   ' }, DARWIN), ConfigError)
   assert.throws(() => resolveConfig({ outputDir: 42 }, DARWIN), ConfigError)
   // A bare tilde names the home directory itself, which is allowed.
-  assert.equal(resolveConfig({ outputDir: '~/' }, DARWIN).outputDir, '/Users/tester')
+  assert.equal(resolveConfig({ outputDir: '~/' }, DARWIN).outputDir, DARWIN_HOME)
 })
 
 test('timeouts must be positive integers', () => {
