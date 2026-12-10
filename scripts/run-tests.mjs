@@ -44,6 +44,16 @@ async function discover() {
   return names.sort()
 }
 
+/**
+ * List the test files of one plugin.
+ * @param {string} plugin - plugin directory name.
+ * @returns {Promise<string[]>} paths relative to the plugin directory.
+ */
+async function testFiles(plugin) {
+  const files = await readdir(join(ROOT, plugin, 'test'))
+  return files.filter(file => file.endsWith('.test.js')).sort().map(file => join('test', file))
+}
+
 const plugins = await discover()
 if (plugins.length === 0) {
   console.error('No plugin test suites found.')
@@ -53,7 +63,9 @@ if (plugins.length === 0) {
 let failed = 0
 for (const plugin of plugins) {
   console.log(`\n::group::node --test (${plugin})`)
-  const result = spawnSync(process.execPath, ['--test', 'test'], {
+  // Pass explicit files: relying on a directory argument made Node 22 resolve
+  // the directory as a single module and fail with MODULE_NOT_FOUND.
+  const result = spawnSync(process.execPath, ['--test', ...await testFiles(plugin)], {
     cwd: join(ROOT, plugin),
     stdio: 'inherit',
   })

@@ -95,7 +95,7 @@ node scripts/generate.mjs --help
 ## 开发
 
 ```bash
-node --test media-studio/test
+node scripts/run-tests.mjs
 ```
 
 目录：

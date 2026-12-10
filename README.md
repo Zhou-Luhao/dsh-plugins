@@ -54,7 +54,7 @@ dsh-plugins/
 3. `cordis.patch.yml` 里的 `id` 与 `name` 和清单保持一致，默认 `config` 写在 patch 里。
 4. `locale/en.json` 与 `locale/zh.json` 必须提供 `meta.title`、`meta.description`；description 说明能力与入口，不要留下模板文案。
 5. 图标用原始或可再分发的素材，36×36，≤ 256 KiB；需要详情页时再加 `docs/DETAIL.md`（只放一行详情图）与图片。
-6. 为纯逻辑写 `test/*.test.js`（`node:test`），运行 `node --test <plugin-name>/test`。
+6. 为纯逻辑写 `test/*.test.js`（`node:test`），运行 `node scripts/run-tests.mjs`。
 7. 在本文件「插件目录」表格里加一行，并把插件写进根 README 的索引。
 
 ## 开发约定
