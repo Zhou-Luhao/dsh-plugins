@@ -11,7 +11,8 @@ import {
 } from '../lib/config.js'
 
 /** Deterministic resolution inputs for path assertions. */
-const DARWIN = { platform: 'darwin', env: {}, home: '/Users/tester' }
+const DARWIN_HOME = join('/Users', 'tester')
+const DARWIN = { platform: 'darwin', env: {}, home: DARWIN_HOME }
 
 test('an empty config resolves every default', () => {
   const resolved = resolveConfig({}, DARWIN)
@@ -21,7 +22,7 @@ test('an empty config resolves every default', () => {
   assert.equal(resolved.toolTimeoutMs, DEFAULT_CONFIG.toolTimeoutMs)
   assert.deepEqual(resolved.image, DEFAULT_CONFIG.image)
   // The portable spec expands to the platform folder.
-  assert.equal(resolved.outputDir, join('/Users/tester', 'Downloads', 'media-studio'))
+  assert.equal(resolved.outputDir, join(DARWIN_HOME, 'Downloads', 'media-studio'))
   assert.notEqual(resolved.outputDir, DEFAULT_CONFIG.outputDir)
 })
 
@@ -62,11 +63,11 @@ test('the default directory follows the platform', () => {
 })
 
 test('an explicit directory expands a leading tilde and keeps relative paths', () => {
-  assert.equal(resolveConfig({ outputDir: '~/Pictures' }, DARWIN).outputDir, join('/Users/tester', 'Pictures'))
-  assert.equal(resolveConfig({ outputDir: '~/Pictures/' }, DARWIN).outputDir, join('/Users/tester', 'Pictures'))
+  assert.equal(resolveConfig({ outputDir: '~/Pictures' }, DARWIN).outputDir, join(DARWIN_HOME, 'Pictures'))
+  assert.equal(resolveConfig({ outputDir: '~/Pictures/' }, DARWIN).outputDir, join(DARWIN_HOME, 'Pictures'))
   assert.equal(resolveConfig({ outputDir: 'shots' }, DARWIN).outputDir, 'shots')
   assert.equal(resolveConfig({ outputDir: '/var/shots/' }, DARWIN).outputDir, '/var/shots')
-  assert.equal(resolveConfig({ outputDir: '~' }, DARWIN).outputDir, '/Users/tester')
+  assert.equal(resolveConfig({ outputDir: '~' }, DARWIN).outputDir, DARWIN_HOME)
 })
 
 test('a credential name must be a shell identifier', () => {

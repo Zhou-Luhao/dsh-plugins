@@ -132,8 +132,14 @@ test('requestImages surfaces gateway errors and malformed bodies', async () => {
 test('requestImages enforces the HTTP deadline', async () => {
   const config = resolveConfig({ requestTimeoutMs: 10 })
   const params = normalizeParams({ prompt: 'x' })
+  // AbortSignal.timeout() uses an unref'd timer, so keep the event loop alive
+  // explicitly; otherwise Node 20/22 can exit before the deadline fires.
   const hanging = (_url, init) => new Promise((_resolve, reject) => {
-    init.signal.addEventListener('abort', () => reject(init.signal.reason), { once: true })
+    const guard = setTimeout(() => reject(new Error('deadline signal never fired')), 5000)
+    init.signal.addEventListener('abort', () => {
+      clearTimeout(guard)
+      reject(init.signal.reason)
+    }, { once: true })
   })
   await assert.rejects(
     () => requestImages({ config, params, apiKey: 'secret', fetchImpl: hanging }),
@@ -147,7 +153,11 @@ test('requestImages forwards caller cancellation', async () => {
   const controller = new AbortController()
   const reason = new Error('user cancelled')
   const fetchImpl = (_url, init) => new Promise((_resolve, reject) => {
-    init.signal.addEventListener('abort', () => reject(init.signal.reason), { once: true })
+    const guard = setTimeout(() => reject(new Error('cancellation never fired')), 5000)
+    init.signal.addEventListener('abort', () => {
+      clearTimeout(guard)
+      reject(init.signal.reason)
+    }, { once: true })
     controller.abort(reason)
   })
   await assert.rejects(

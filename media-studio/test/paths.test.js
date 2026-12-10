@@ -32,13 +32,15 @@ test('xdgDownloadDirectory reads the XDG configuration', () => {
   const home = join('/home', 'tester')
   const readFile = text => () => text
 
+  // The XDG value is a POSIX path; only `$HOME` is substituted, so the rest
+  // keeps the separator the configuration file uses.
   assert.equal(
     xdgDownloadDirectory({ env: {}, home, readFile: readFile('XDG_DOWNLOAD_DIR="$HOME/Downloads"\n') }),
-    join(home, 'Downloads'),
+    `${home}/Downloads`,
   )
   assert.equal(
     xdgDownloadDirectory({ env: {}, home, readFile: readFile('XDG_DOCUMENTS_DIR="$HOME/Documents"\nXDG_DOWNLOAD_DIR="$HOME/下载"\n') }),
-    join(home, '下载'),
+    `${home}/下载`,
   )
   assert.equal(
     xdgDownloadDirectory({ env: { XDG_CONFIG_HOME: '/custom/config' }, home, readFile: () => { throw new Error('ENOENT') } }),
