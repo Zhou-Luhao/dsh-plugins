@@ -1,7 +1,16 @@
+# 依赖
 node_modules/
-.DS_Store
-Thumbs.db
+
+# 日志
 *.log
+
+# 编辑器与 IDE
 .idea/
 .vscode/
+
+# 操作系统
+.DS_Store
+Thumbs.db
+
+# 本地生成的媒体（把 outputDir 指到仓库时会出现；插件默认写到 ~/Downloads/media-studio）
 generated-media/
