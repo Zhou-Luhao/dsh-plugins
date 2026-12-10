@@ -1,0 +1,15 @@
+# Inserts the media studio row into the active profile. Defaults live here so a
+# profile override only has to name the values it changes.
+- insert:
+    - id: media-studio
+      name: '@dsh-plugins/media-studio'
+      config:
+        apiKeyEnv: QWEN_TOKEN_PLAN_INDIVIDUAL_API_KEY
+        baseURL: https://token-plan.cn-beijing.maas.aliyuncs.com
+        # outputDir defaults to <Downloads>/media-studio; set it here to
+        # override, for example: '~/Pictures/media-studio'.
+        requestTimeoutMs: 180000
+        toolTimeoutMs: 240000
+        image:
+          model: qwen-image-3.0-pro
+          endpoint: /api/v1/services/aigc/multimodal-generation/generation

@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Media studio",
+    "description": "Generate images from a text prompt with the Qwen image model and save them to the media-studio folder inside your Downloads folder. Video generation is planned for v2. Needs the QWEN_TOKEN_PLAN_INDIVIDUAL_API_KEY credential; every generated image is billed."
+  }
+}
