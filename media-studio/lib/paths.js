@@ -10,6 +10,9 @@ import { readFileSync } from 'node:fs'
 import { homedir } from 'node:os'
 import { join } from 'node:path'
 
+/** Folder the plugin owns inside the user's Downloads directory. */
+export const OUTPUT_FOLDER = 'media-studio'
+
 /** A home or download directory the plugin cannot resolve. */
 export class PathError extends Error {
   /**
@@ -72,15 +75,15 @@ export function xdgDownloadDirectory({ env = process.env, home = homeDirectory()
 }
 
 /**
- * Resolve the platform's default Downloads directory.
+ * Resolve the platform's Downloads directory, before the plugin subfolder.
  * @param {object} [options] - resolution inputs.
  * @param {NodeJS.Platform} [options.platform] - target platform.
  * @param {NodeJS.ProcessEnv} [options.env] - environment variables.
  * @param {string} [options.home] - home directory.
  * @param {(path: string) => string} [options.readFile] - file reader for tests.
- * @returns {string} absolute default download directory.
+ * @returns {string} absolute Downloads directory.
  */
-export function defaultDownloadDirectory({
+export function downloadsDirectory({
   platform = process.platform,
   env = process.env,
   home = homeDirectory(),
@@ -92,4 +95,15 @@ export function defaultDownloadDirectory({
   }
   // macOS and Windows use a fixed Downloads directory under the home folder.
   return join(home, 'Downloads')
+}
+
+/**
+ * Resolve the directory generated media lands in: the platform Downloads
+ * directory plus a `media-studio` subfolder, so the user's own downloads stay
+ * separate from generated files.
+ * @param {object} [options] - resolution inputs accepted by {@link downloadsDirectory}.
+ * @returns {string} absolute output directory.
+ */
+export function defaultDownloadDirectory(options) {
+  return join(downloadsDirectory(options), OUTPUT_FOLDER)
 }

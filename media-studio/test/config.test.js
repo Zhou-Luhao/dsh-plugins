@@ -21,7 +21,7 @@ test('an empty config resolves every default', () => {
   assert.equal(resolved.toolTimeoutMs, DEFAULT_CONFIG.toolTimeoutMs)
   assert.deepEqual(resolved.image, DEFAULT_CONFIG.image)
   // The portable spec expands to the platform folder.
-  assert.equal(resolved.outputDir, join('/Users/tester', 'Downloads'))
+  assert.equal(resolved.outputDir, join('/Users/tester', 'Downloads', 'media-studio'))
   assert.notEqual(resolved.outputDir, DEFAULT_CONFIG.outputDir)
 })
 
@@ -48,9 +48,9 @@ test('resolved config is frozen', () => {
 })
 
 test('the default directory follows the platform', () => {
-  assert.equal(resolveConfig({}, { platform: 'darwin', env: {}, home: '/h' }).outputDir, join('/h', 'Downloads'))
-  assert.equal(resolveConfig({}, { platform: 'win32', env: {}, home: 'C:\\Users\\t' }).outputDir, join('C:\\Users\\t', 'Downloads'))
-  assert.equal(resolveConfig({}, { platform: 'linux', env: {}, home: '/h' }).outputDir, join('/h', 'Downloads'))
+  assert.equal(resolveConfig({}, { platform: 'darwin', env: {}, home: '/h' }).outputDir, join('/h', 'Downloads', 'media-studio'))
+  assert.equal(resolveConfig({}, { platform: 'win32', env: {}, home: 'C:\\Users\\t' }).outputDir, join('C:\\Users\\t', 'Downloads', 'media-studio'))
+  assert.equal(resolveConfig({}, { platform: 'linux', env: {}, home: '/h' }).outputDir, join('/h', 'Downloads', 'media-studio'))
   // Linux honours a localized XDG download directory.
   const linux = resolveConfig({}, {
     platform: 'linux',
@@ -58,7 +58,7 @@ test('the default directory follows the platform', () => {
     home: '/h',
     readFile: () => 'XDG_DOWNLOAD_DIR="$HOME/下载"\n',
   })
-  assert.equal(linux.outputDir, join('/h', '下载'))
+  assert.equal(linux.outputDir, join('/h', '下载', 'media-studio'))
 })
 
 test('an explicit directory expands a leading tilde and keeps relative paths', () => {

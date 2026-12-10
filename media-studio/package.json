@@ -1,6 +1,6 @@
 {
   "name": "@dsh-plugins/media-studio",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "private": true,
   "description": "Generate images from a text prompt through the Qwen image gateway and save them into the workspace; video generation is planned for v2.",
   "type": "module",

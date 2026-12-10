@@ -6,8 +6,8 @@
       config:
         apiKeyEnv: QWEN_TOKEN_PLAN_INDIVIDUAL_API_KEY
         baseURL: https://token-plan.cn-beijing.maas.aliyuncs.com
-        # outputDir defaults to the user's Downloads folder; set it here to
-        # override, for example: '~/Downloads/media-studio'.
+        # outputDir defaults to <Downloads>/media-studio; set it here to
+        # override, for example: '~/Pictures/media-studio'.
         requestTimeoutMs: 180000
         toolTimeoutMs: 240000
         image:

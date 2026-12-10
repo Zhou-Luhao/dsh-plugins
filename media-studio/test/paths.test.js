@@ -2,8 +2,10 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { join } from 'node:path'
 import {
+  OUTPUT_FOLDER,
   PathError,
   defaultDownloadDirectory,
+  downloadsDirectory,
   expandHome,
   homeDirectory,
   xdgDownloadDirectory,
@@ -49,18 +51,35 @@ test('xdgDownloadDirectory reads the XDG configuration', () => {
   assert.equal(xdgDownloadDirectory({ home, readFile: readFile('XDG_DOCUMENTS_DIR="$HOME/Documents"\n') }), undefined)
 })
 
-test('defaultDownloadDirectory matches each platform convention', () => {
+test('downloadsDirectory matches each platform convention', () => {
   const home = join('/home', 'tester')
-  assert.equal(defaultDownloadDirectory({ platform: 'darwin', env: {}, home }), join(home, 'Downloads'))
-  assert.equal(defaultDownloadDirectory({ platform: 'win32', env: {}, home }), join(home, 'Downloads'))
-  assert.equal(defaultDownloadDirectory({ platform: 'linux', env: {}, home }), join(home, 'Downloads'))
+  assert.equal(downloadsDirectory({ platform: 'darwin', env: {}, home }), join(home, 'Downloads'))
+  assert.equal(downloadsDirectory({ platform: 'win32', env: {}, home }), join(home, 'Downloads'))
+  assert.equal(downloadsDirectory({ platform: 'linux', env: {}, home }), join(home, 'Downloads'))
   assert.equal(
-    defaultDownloadDirectory({ platform: 'linux', env: {}, home, readFile: () => 'XDG_DOWNLOAD_DIR="$HOME/Downloads"\n' }),
+    downloadsDirectory({ platform: 'linux', env: {}, home, readFile: () => 'XDG_DOWNLOAD_DIR="$HOME/Downloads"\n' }),
     join(home, 'Downloads'),
   )
   assert.equal(
-    defaultDownloadDirectory({ platform: 'linux', env: {}, home, readFile: () => 'XDG_DOWNLOAD_DIR="$HOME/dl"\n' }),
+    downloadsDirectory({ platform: 'linux', env: {}, home, readFile: () => 'XDG_DOWNLOAD_DIR="$HOME/dl"\n' }),
     join(home, 'dl'),
+  )
+})
+
+test('defaultDownloadDirectory appends the plugin folder', () => {
+  const home = join('/home', 'tester')
+  assert.equal(OUTPUT_FOLDER, 'media-studio')
+  assert.equal(
+    defaultDownloadDirectory({ platform: 'darwin', env: {}, home }),
+    join(home, 'Downloads', 'media-studio'),
+  )
+  assert.equal(
+    defaultDownloadDirectory({ platform: 'win32', env: {}, home }),
+    join(home, 'Downloads', 'media-studio'),
+  )
+  assert.equal(
+    defaultDownloadDirectory({ platform: 'linux', env: {}, home, readFile: () => 'XDG_DOWNLOAD_DIR="$HOME/dl"\n' }),
+    join(home, 'dl', 'media-studio'),
   )
 })
 

@@ -20,13 +20,13 @@ export const IMAGE_CONFIG_KEYS = ['model', 'endpoint']
  * Built-in defaults, matching the values shipped in `cordis.patch.yml`.
  *
  * `outputDir` is a portable spec rather than a fixed path: an omitted value
- * resolves to the platform's Downloads folder, and a leading `~` is expanded
- * against the current user's home directory.
+ * resolves to `<platform Downloads>/media-studio`, and a leading `~` is
+ * expanded against the current user's home directory.
  */
 export const DEFAULT_CONFIG = Object.freeze({
   apiKeyEnv: 'QWEN_TOKEN_PLAN_INDIVIDUAL_API_KEY',
   baseURL: 'https://token-plan.cn-beijing.maas.aliyuncs.com',
-  outputDir: '~/Downloads',
+  outputDir: '~/Downloads/media-studio',
   requestTimeoutMs: 180_000,
   toolTimeoutMs: 240_000,
   image: Object.freeze({
@@ -152,7 +152,8 @@ export function resolveConfig(raw, {
     throw new ConfigError(`config "apiKeyEnv" must be an environment variable name like QWEN_API_KEY (got "${apiKeyEnv}")`)
   }
 
-  // An omitted directory follows the platform (Linux honours XDG_DOWNLOAD_DIR);
+  // An omitted directory is <platform Downloads>/media-studio (Linux honours
+  // XDG_DOWNLOAD_DIR);
   // an explicit one only expands a leading `~` and is otherwise used verbatim.
   const outputDir = input.outputDir === undefined
     ? defaultDownloadDirectory(readFile === undefined ? { platform, env, home } : { platform, env, home, readFile })
