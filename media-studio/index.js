@@ -16,6 +16,17 @@ export const name = 'media-studio'
 /** Services the plugin requires before activation. */
 export const inject = ['tools']
 
+/**
+ * Media types a durable image attachment may carry after Host normalization.
+ *
+ * Mirrors `ImageMediaType` from `@deepseek-ai/dsh-attachment`. The Host stores
+ * a provider-independent copy and only passes bytes through untouched when they
+ * are free of metadata, so a PNG written by this plugin routinely comes back as
+ * JPEG (no alpha) or WebP (alpha). The reference media type therefore describes
+ * the normalized copy, not the `.png` file on disk.
+ */
+export const ATTACHMENT_MEDIA_TYPES = Object.freeze(['image/png', 'image/jpeg', 'image/webp', 'image/gif'])
+
 /** Model-facing parameter schema. The enforced subset has no numeric ranges. */
 const PARAMETERS = {
   type: 'object',
@@ -76,7 +87,7 @@ const OUTPUT_SCHEMA = {
             required: ['attachmentId', 'mediaType', 'bytes', 'width', 'height'],
             properties: {
               attachmentId: { type: 'string' },
-              mediaType: { type: 'string', enum: ['image/png'] },
+              mediaType: { type: 'string', enum: [...ATTACHMENT_MEDIA_TYPES] },
               bytes: { type: 'integer' },
               width: { type: 'integer' },
               height: { type: 'integer' },
@@ -172,6 +183,12 @@ async function routeAcceptsImages(ctx, exec) {
 
 /**
  * Store one generated PNG as a durable attachment.
+ *
+ * The returned reference describes the Host's normalized copy, whose media type
+ * can differ from the saved `.png` file, so it is accepted as returned rather
+ * than assumed. A reference outside {@link ATTACHMENT_MEDIA_TYPES} is dropped
+ * instead of being propagated: the declared output schema would reject it only
+ * after the image had been generated and billed.
  * @param {import('@deepseek-ai/cordis').Context} ctx - plugin context.
  * @param {{ data: Uint8Array, fileName: string }} image - saved image.
  * @returns {Promise<object | undefined>} the attachment reference, or undefined when unavailable.
@@ -181,6 +198,7 @@ async function attachImage(ctx, image) {
   if (typeof attachments?.saveImage !== 'function') return undefined
   try {
     const ref = await attachments.saveImage({ data: image.data, mediaType: 'image/png', name: image.fileName })
+    if (!ATTACHMENT_MEDIA_TYPES.includes(ref.mediaType)) return undefined
     return {
       attachmentId: String(ref.attachmentId),
       mediaType: ref.mediaType,
