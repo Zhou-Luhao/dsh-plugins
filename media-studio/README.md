@@ -74,6 +74,8 @@
 
 `path` 是绝对路径；模型支持图像输入时该条还会带一个 `attachment` 引用，用于在会话里直接显示。
 
+`attachment` 是 DSH attachment 服务生成的**归一化副本**，不是磁盘上的那个文件：网关返回的 PNG 带有文本块（iTXt）等元数据，服务为了保证跨提供商一致会重新编码，无 alpha 时输出 JPEG、有 alpha 时输出 WebP。因此 `attachment.mediaType` 常见为 `image/jpeg`，取值可能为 `image/png | image/jpeg | image/webp | image/gif`，而 `path` 指向的文件始终是原始 PNG。服务返回集合之外的类型时，插件会丢弃该引用、只保留文件路径，不会让整次调用失败。
+
 CLI：
 
 ```bash
@@ -120,7 +122,7 @@ media-studio/
 
 针对 **DSH 0.2.2-rc.5** 验证：
 
-- 单元测试 50 个用例，覆盖配置、跨平台路径、参数边界、请求体、响应解析、下载校验、命名冲突、工具注册与执行流程；
+- 单元测试 52 个用例，覆盖配置、跨平台路径、参数边界、请求体、响应解析、下载校验、命名冲突、工具注册与执行流程；工具返回值同时按其声明的 output schema 校验，避免"声明与服务真实返回不一致"漏到真机；
 - 2026-12-11 用 CLI 实出一张 1024×1024 PNG，落盘路径与尺寸校验通过；
 - 用临时 HOME + 打桩 fetch 验证过默认路径确实落在 `<home>/Downloads/media-studio`，且目录会自动创建；
 - 装入 `desktop` profile 后插件行状态为 `active`。
